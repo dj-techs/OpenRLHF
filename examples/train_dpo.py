@@ -125,7 +125,6 @@ def train(args):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--pretrain", type=str, default="bigscience/bloomz-1b7")
-    # parser.add_argument('--dataset', type=str, default='Anthropic/hh-rlhf')
     parser.add_argument("--dataset", type=str, default="Dahoas/full-hh-rlhf")
     parser.add_argument("--dataset_probs", type=str, default="1.0", help="sampling probs for datasets")
     parser.add_argument("--save_path", type=str, default="./ckpt")
@@ -173,7 +172,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--wandb_run_name",
         type=str,
-        default="rm_%s" % datetime.now().strftime("%m%dT%H:%M"),
+        default="exp_%s" % datetime.now().strftime("%m%dT%H:%M"),
     )
 
     args = parser.parse_args()
