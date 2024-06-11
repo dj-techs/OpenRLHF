@@ -3,7 +3,7 @@ set -x
 mkdir -p ./ckpt/7b_llama_rs
 GENERATE_OUTPUT=./ckpt/7b_llama_rs/generate.jsonl
 RM_OUTPUT=./ckpt/7b_llama_rs/rm.jsonl
-MODEL_OUTPUT_PATH=./ckpt/7b_llama_rs/
+MODEL_OUTPUT_PATH=./ckpt/7b_llama_rs/ckpt
 ITER_LOG_PATH=null
 
 TRAINING_ITERS=20
@@ -39,9 +39,10 @@ while (($iter < $TRAINING_ITERS)); do
     --max_new_tokens 1024 \
     --dataset Open-Orca/OpenOrca,Dahoas/full-hh-rlhf  \
     --dataset_probs 0.5,0.5 \
-    --temperature 0.9
-    --tp_size 8
+    --temperature 0.9 \
+    --tp_size 4 \
     --best_of_n 16 \
+    --max_num_seqs 64 \
     --iter $iter \
     --rollout_batch_size $ROLLOUT_BATCH_SIZE \
     --output_path $GENERATE_OUTPUT
@@ -53,7 +54,7 @@ EOF
     read -r -d '' get_rewards_commands <<EOF
 ../batch_inference.py
     --eval_task rm \
-    --pretrain OpenLLMAI/Llama-2-7b-rm-anthropic_hh-lmsys-oasst-webgpt\
+    --pretrain OpenLLMAI/Llama-2-7b-rm-anthropic_hh-lmsys-oasst-webgpt \
     --bf16 \
     --max_len 2048 \
     --dataset $GENERATE_OUTPUT  \
@@ -75,7 +76,7 @@ EOF
     --train_batch_size 128 \
     --micro_train_batch_size 2 \
     --pretrain $POLICY_MODEL_PATH \
-    --save_path ./ckpt/7b_llama_rs \
+    --save_path $MODEL_OUTPUT_PATH \
     --lr_scheduler constant \
     --zero_stage 2 \
     --max_epochs 1 \
